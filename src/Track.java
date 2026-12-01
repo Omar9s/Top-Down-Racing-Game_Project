@@ -1,0 +1,44 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class Track {
+    private static final double MARGIN = 40;       // gap between window edge and the wall
+    private static final double ROAD_WIDTH = 170;  // width of the road on every side
+
+    private double width;
+    private double height;
+    private final List<Checkpoint> checkpoints = new ArrayList<>();
+    private final List<TrackObject> trackObjects = new ArrayList<>();
+
+    public Track(double width, double height) {
+        this.width = width;
+        this.height = height;
+        buildCheckpoints();
+    }
+
+    private void buildCheckpoints() {
+        double bottomY = height - MARGIN - ROAD_WIDTH;
+        // in driving order, ids 0 to 4 
+        checkpoints.add(new Checkpoint(0, width * 0.70, bottomY, 20, ROAD_WIDTH));                    // bottom right
+        checkpoints.add(new Checkpoint(1, width - MARGIN - ROAD_WIDTH, height / 2 - 10, ROAD_WIDTH, 20)); // right side
+        checkpoints.add(new Checkpoint(2, width / 2 - 10, MARGIN, 20, ROAD_WIDTH));                   // top
+        checkpoints.add(new Checkpoint(3, MARGIN, height / 2 - 10, ROAD_WIDTH, 20));                  // left side
+        checkpoints.add(new Checkpoint(4, width * 0.30, bottomY, 20, ROAD_WIDTH));                    // bottom left
+    }
+
+    private void buildTrackObjects() {
+        double left = MARGIN + ROAD_WIDTH / 2;
+        double right = width - MARGIN - ROAD_WIDTH / 2;
+        double top = MARGIN + ROAD_WIDTH / 2;
+        double bottom = height - MARGIN - ROAD_WIDTH / 2;
+
+        trackObjects.add(new Obstacle(right, height * 0.65, 0.5));
+        trackObjects.add(new Obstacle(width * 0.35, top, 0.5));
+        trackObjects.add(new Obstacle(left, height * 0.35, 0.5));
+        trackObjects.add(new Boost(width * 0.62, bottom, 1.5, 2.0));
+        trackObjects.add(new Boost(width * 0.60, top, 1.5, 2.0));
+        trackObjects.add(new OilSpill(left, height * 0.65, 1.0));
+        trackObjects.add(new OilSpill(right, height * 0.40, 1.0));
+    }
+
+}

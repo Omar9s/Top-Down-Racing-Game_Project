@@ -21,6 +21,10 @@ public class TrackObject {
         this.active = true; // true 3ashan fi el awel kol 7aga mawgooda sawa2 obstacle,boost,oilSpill
     }
 
+    public TrackObject(double x, double y) {
+        this(x, y, 20, 20); // default width and height
+    }
+
     public double getX() {
         return x;
     }
