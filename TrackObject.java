@@ -7,6 +7,8 @@
 import javafx.geometry.Rectangle2D;
 
 public class TrackObject {
+    private static final double VEHICLE_SIZE = 30;   // temporary, see tips
+
     private double x;
     private double y;
     private double width;
@@ -25,6 +27,14 @@ public class TrackObject {
         this(x, y, 20, 20); // default width and height
     }
 
+    public boolean isTouching(Vehicle v) {
+        Rectangle2D vehicleBox = new Rectangle2D(
+            v.getX() - VEHICLE_SIZE / 2,
+            v.getY() - VEHICLE_SIZE / 2,
+            VEHICLE_SIZE, VEHICLE_SIZE );
+        return getBounds().intersects(vehicleBox);
+    }
+    
     public double getX() {
         return x;
     }
