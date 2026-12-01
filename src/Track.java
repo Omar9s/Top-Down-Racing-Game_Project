@@ -14,6 +14,7 @@ public class Track {
         this.width = width;
         this.height = height;
         buildCheckpoints();
+        buildTrackObjects();
     }
 
     private void buildCheckpoints() {
@@ -32,13 +33,30 @@ public class Track {
         double top = MARGIN + ROAD_WIDTH / 2;
         double bottom = height - MARGIN - ROAD_WIDTH / 2;
 
-        trackObjects.add(new Obstacle(right, height * 0.65, 0.5));
-        trackObjects.add(new Obstacle(width * 0.35, top, 0.5));
-        trackObjects.add(new Obstacle(left, height * 0.35, 0.5));
+        trackObjects.add(new Obstacle(right, height * 0.65));
+        trackObjects.add(new Obstacle(width * 0.35, top));
+        trackObjects.add(new Obstacle(left, height * 0.35));
         trackObjects.add(new Boost(width * 0.62, bottom, 1.5, 2.0));
         trackObjects.add(new Boost(width * 0.60, top, 1.5, 2.0));
         trackObjects.add(new OilSpill(left, height * 0.65, 1.0));
         trackObjects.add(new OilSpill(right, height * 0.40, 1.0));
     }
 
+    /** True when the point is on the grass in the middle or outside the walls. */
+    public boolean isOffTrackOrWall(double x, double y) {
+        boolean insideOuter = x >= MARGIN && x <= width - MARGIN
+                           && y >= MARGIN && y <= height - MARGIN;
+        boolean insideGrass = x > MARGIN + ROAD_WIDTH && x < width - MARGIN - ROAD_WIDTH
+                           && y > MARGIN + ROAD_WIDTH && y < height - MARGIN - ROAD_WIDTH;
+        return !insideOuter || insideGrass;
+    }
+
+    /** True only on the frame where the vehicle moves across the finish line (bottom straight, middle). */
+    public boolean isFinishLineCrossed(double prevX, double prevY, double x, double y) {
+        double lineX = width / 2;
+        double lineTop = height - MARGIN - ROAD_WIDTH;
+        double lineBottom = height - MARGIN;
+        boolean crossed = (prevX < lineX && x >= lineX) || (prevX >= lineX && x < lineX);
+        return crossed && y >= lineTop && y <= lineBottom;
+    }
 }
