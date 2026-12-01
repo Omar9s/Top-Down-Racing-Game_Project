@@ -9,15 +9,14 @@
  */
 public class Obstacle extends TrackObject{
 
-    public Obstacle(double x, double y, double width, double height) {
-        super(x, y, width, height);
+    public Obstacle(double x, double y) {
+        super(x, y);
     }
     
     public void applyEffect(Vehicle v){
-        v.onCollision(); // tbata2 aw tefked ta7akom 7asab no3ha sport wala truck
-        deactivate(); //   active = false w lazem te5fy el obstacle 
+        v.onCollision(); // Slows down or stops the vehicle depending whether it is a sports car or a truck
+        deactivate(); //   active = false and the obstacle is removed from the track 
     }
-    
     
     @Override
     public String getKind(){
