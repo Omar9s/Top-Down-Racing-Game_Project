@@ -84,3 +84,89 @@ public class RaceController {
         }
     }
     
+// ---------- input ----------
+
+    public void handleKeyPressed(KeyCode code)  { pressedKeys.add(code); }
+    public void handleKeyReleased(KeyCode code) { pressedKeys.remove(code); }
+
+    private void drive(int i, Vehicle v, double dt,
+                       KeyCode up, KeyCode down, KeyCode left, KeyCode right) {
+        double target = (pressedKeys.contains(right) ? 1 : 0) - (pressedKeys.contains(left) ? 1 : 0);
+
+        // move steering gradually toward the target (smooth turning)
+        double step = STEER_RATE * dt;
+        steer[i] += Math.max(-step, Math.min(step, target - steer[i]));
+
+        if (steer[i] > 0) v.steerRight(dt * steer[i]);
+        if (steer[i] < 0) v.steerLeft(dt * -steer[i]);
+        if (pressedKeys.contains(up))   v.accelerate(dt);
+        if (pressedKeys.contains(down)) v.brake(dt);
+    }
+
+    // ---------- game update ----------
+
+    private void updateGame(double dt) {
+        List<Vehicle> vs = vehicles();
+
+        drive(0, vs.get(0), dt, KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D);
+        drive(1, vs.get(1), dt, KeyCode.UP, KeyCode.DOWN, KeyCode.LEFT, KeyCode.RIGHT);
+
+        for (int i = 0; i < 2; i++) {
+            prevX[i] = vs.get(i).getX();
+            prevY[i] = vs.get(i).getY();
+            vs.get(i).updateEffects(dt);
+            vs.get(i).move(dt);
+        }
+
+        checkCollisions();
+        race.update(dt);
+
+        // hide "GO!" after about a second
+        countdownSeconds -= dt;
+        if (countdownSeconds < -1) raceScreen.showCountdown("");
+
+        raceScreen.drawVehicles(vs);
+        raceScreen.updateHUD(race);
+        checkWinner();
+    }
+
+    private void checkCollisions() {
+        List<Vehicle> vs = vehicles();
+        Track track = race.getTrack();
+
+        for (int i = 0; i < 2; i++) {
+            Vehicle v = vs.get(i);
+
+            // wall / off track: go back and bounce
+            if (track.isOffTrackOrWall(v.getX(), v.getY())) {
+                v.setPosition(prevX[i], prevY[i]);
+                v.setSpeed(-0.3 * v.getSpeed());
+                v.onCollision();
+            }
+
+            // obstacle / boost / oil
+            for (TrackObject obj : track.getTrackObjects()) {
+                if (obj.isActive() && Math.hypot(v.getX() - obj.getX(), v.getY() - obj.getY()) < 2 * RADIUS) {
+                    obj.applyEffect(v);
+                }
+            }
+        }
+
+        // car vs car
+        Vehicle a = vs.get(0), b = vs.get(1);
+        if (Math.hypot(a.getX() - b.getX(), a.getY() - b.getY()) < 2 * RADIUS) {
+            a.setSpeed(a.getSpeed() * 0.7);
+            b.setSpeed(b.getSpeed() * 0.7);
+            a.onCollision();
+            b.onCollision();
+        }
+    }
+
+    private void checkWinner() {
+        if (race.isFinished() && race.getWinner() != null) {
+            stopLoop();
+            pressedKeys.clear();
+            raceScreen.showWinnerPopup(race.getWinner(), race.getElapsedTime(), onRestart, onMenu);
+        }
+    }
+}
