@@ -117,27 +117,45 @@ public abstract class Vehicle {
 
     // ---------- Driving ----------
     public void accelerate(double dt) {
-        double limit = maxSpeed * (boostTimer > 0 ? boostMultiplier : 1.0);
-        speed = Math.min(speed + acceleration * dt, limit);
+    double limit = maxSpeed;
+    if (boostTimer > 0) {
+        limit = maxSpeed * boostMultiplier;
     }
+    speed = speed + acceleration * dt;
+    if (speed > limit) {
+        speed = limit;
+    }
+}
 
     public void brake(double dt) {
-        speed = Math.max(0, speed - acceleration * 2 * dt);
+    speed = speed - acceleration * 2 * dt;
+    if (speed < 0) {
+        speed = 0;
     }
+}
 
     public void steerLeft(double dt) {
-        steer(-dt);
+        steer(-dt); 
     }
-
+    
     public void steerRight(double dt) {
-        steer(dt);
+        steer(dt); 
     }
 
     private void steer(double signedDt) {
-        double grip = slipTimer > 0 ? 0.3 : 1.0; // slipping = less control
-        heading += handling * grip * signedDt;
-        heading = ((heading % 360) + 360) % 360;
+    double grip = 1.0;
+    if (slipTimer > 0) {
+        grip = 0.3;
     }
+    heading = heading + handling * grip * signedDt;
+    if (heading < 0) {
+        heading = heading + 360;
+    }
+    if (heading >= 360) {
+        heading = heading - 360;
+    }
+}
+
 
     public void move(double dt) {
         double rad = Math.toRadians(heading);
@@ -155,18 +173,29 @@ public abstract class Vehicle {
         this.slipTimer = duration;
     }
 
-    public void updateEffects(double dt) {
-        if (boostTimer > 0) {
-            boostTimer = Math.max(0, boostTimer - dt);
-            if (boostTimer == 0) {
-                boostMultiplier = 1.0;
-                speed = Math.min(speed, maxSpeed);
-            }
-        }
-        if (slipTimer > 0) {
-            slipTimer = Math.max(0, slipTimer - dt);
+   public void updateEffects(double dt) {
+       
+    if (boostTimer > 0) {
+        boostTimer = boostTimer - dt;
+        
+        if (boostTimer <= 0) {
+            boostTimer = 0;
+            boostMultiplier = 1.0;
         }
     }
+    if (slipTimer > 0) {
+        slipTimer = slipTimer - dt;
+        if (slipTimer < 0) {
+            slipTimer = 0;
+        }
+    }
+    if (speed > maxSpeed && boostTimer == 0) {
+        speed = speed - acceleration * dt;   
+        if (speed < maxSpeed) {
+            speed = maxSpeed;               
+        }
+    }
+}
 
     // ---------- Abstract behaviour ----------
     public abstract void onCollision();
