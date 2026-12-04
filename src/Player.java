@@ -62,7 +62,7 @@ public class Player {
     // Called when the player crosses the finish line
     public void tryCompleteLap(int total, int requiredLaps) {
         if (finished || currentCheckpointIndex < total) {
-            return;
+            return; 
         }
         lapCount++;
         currentCheckpointIndex = 0;

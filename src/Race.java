@@ -70,7 +70,7 @@ public class Race {
 
         for (int i = 0; i < total; i++) {
             Checkpoint cp = track.getCheckpoints().get(i);
-            if (cp.containsPoint(x, y)) {
+             if (cp.crossedBy(prevX, prevY, x, y)) {
                 player.updateCheckpointProgress(cp, total);
             }
         }
