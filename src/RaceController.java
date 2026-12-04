@@ -114,8 +114,6 @@ public class RaceController {
         for (int i = 0; i < 2; i++) {
             prevX[i] = vs.get(i).getX();
             prevY[i] = vs.get(i).getY();
-            vs.get(i).updateEffects(dt);
-            vs.get(i).move(dt);
         }
 
         checkCollisions();
