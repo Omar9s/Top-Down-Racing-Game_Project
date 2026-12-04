@@ -151,9 +151,49 @@ public class RaceController {
         // walls and track objects are handled inside Race.update; only car vs car is here
         List<Vehicle> vs = vehicles();
         Vehicle a = vs.get(0), b = vs.get(1);
-        if (Math.hypot(a.getX() - b.getX(), a.getY() - b.getY()) < 2 * RADIUS) {
-            a.setSpeed(a.getSpeed() * 0.7);
-            b.setSpeed(b.getSpeed() * 0.7);
+        double dx = b.getX() - a.getX();
+        double dy = b.getY() - a.getY();
+        double dist = Math.hypot(dx, dy);
+
+        if (dist < 2 * RADIUS) {
+            double nx;
+            double ny;
+            if (dist > 0) {
+                nx = dx / dist;
+                ny = dy / dist;
+            } else {
+                nx = 1;
+                ny = 0;
+            }
+
+            double overlap = 2 * RADIUS - dist + 2;
+            double half = overlap / 2;
+
+            Track track = race.getTrack();
+            boolean aFree = !track.isOffTrackOrWall(a.getX() - nx * half, a.getY() - ny * half);
+            boolean bFree = !track.isOffTrackOrWall(b.getX() + nx * half, b.getY() + ny * half);
+
+            if (aFree) {
+                double pushA;
+                if (bFree) {
+                    pushA = half;
+                } else {
+                    pushA = overlap;
+                }
+                a.setPosition(a.getX() - nx * pushA, a.getY() - ny * pushA);
+            }
+            if (bFree) {
+                double pushB;
+                if (aFree) {
+                    pushB = half;
+                } else {
+                    pushB = overlap;
+                }
+                b.setPosition(b.getX() + nx * pushB, b.getY() + ny * pushB);
+            }
+
+            a.setSpeed(-a.getSpeed() * 0.5); // bounce off each other
+            b.setSpeed(-b.getSpeed() * 0.5);
             a.onCollision();
             b.onCollision();
         }
