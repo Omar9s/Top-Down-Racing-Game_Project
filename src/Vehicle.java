@@ -147,12 +147,33 @@ public abstract class Vehicle {
         steer(dt); 
     }
 
-    private void steer(double signedDt) {
+ private void steer(double signedDt) {
+    //if sliperTimer bigger than zer0 make grip = 0.3 to lose control
     double grip = 1.0;
     if (slipTimer > 0) {
         grip = 0.3;
     }
-    heading = heading + handling * grip * signedDt;
+
+    //always +
+    double absSpeed = speed;
+    if (absSpeed < 0) {
+        absSpeed = -absSpeed;
+    }
+
+    // if speadFactor = 1 then complete turn if = 1/2 then half turn depend on absSpeed
+    double speedFactor = absSpeed / 50.0;
+    if (speedFactor > 1.0) {
+        speedFactor = 1.0;
+    }
+
+    // if direction = 1 moves forward and when turns turns left  if direction = -1 moves backward and when turns left turns right 
+    double direction = 1.0;
+    if (speed < 0) {
+        direction = -1.0;
+    }
+
+    heading = heading + handling * grip * speedFactor * direction * signedDt;
+
     if (heading < 0) {
         heading = heading + 360;
     }
