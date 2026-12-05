@@ -6,12 +6,14 @@ public class SportsCar extends Vehicle {
 
     @Override
     public void onCollision() {
-        // Fast but fragile: loses a lot of speed
+        //loses 50% of its speed
         setSpeed(getSpeed() * 0.5);
+        //lose control 2 seconds
+        applySlip(2.0);
     }
 
     @Override
     public String getSpecialEffect() {
-        return "Nitro Boost: x1.5 speed for 3s";
+        return "Loses more control after hitting an obstacle";
     }
 }
