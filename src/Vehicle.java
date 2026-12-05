@@ -132,7 +132,7 @@ public abstract class Vehicle {
     if(speed > 0)                               // brake condition
         speed = speed - acceleration * 2 * dt;
 
-    else if (speed < 0 && speed > -40)          // reverse condition
+    else if (speed > -40)          // reverse condition
         speed = speed - acceleration * 0.5 * dt;
     else if (speed < -40)   
         speed = -40;                            // reverse speed limit

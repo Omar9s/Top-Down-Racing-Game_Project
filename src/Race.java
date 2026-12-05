@@ -59,7 +59,7 @@ public class Race {
 
         if (track.isOffTrackOrWall(vehicle.getX(), vehicle.getY())) {
             vehicle.setPosition(prevX, prevY);
-            vehicle.setSpeed(vehicle.getSpeed() * 0.5); // slow down when hitting wall
+            vehicle.setSpeed(0); // stop when hitting wall
         }
 
         applyTrackObjects(vehicle);
