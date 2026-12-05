@@ -6,13 +6,12 @@ public class Bike extends Vehicle {
 
     @Override
     public void onCollision() {
-        // Light: loses most of its speed and slips
+        //loses 70% of its speed
         setSpeed(getSpeed() * 0.3);
-        applySlip(1.5);
     }
 
     @Override
     public String getSpecialEffect() {
-        return "Agile Handling: sharp turns, but slips after a crash";
+        return "Hitting an obstacle costs more speed";
     }
 }
