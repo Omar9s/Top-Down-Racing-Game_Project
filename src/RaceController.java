@@ -9,7 +9,7 @@ import java.util.Set;
 // Needs Race.getPlayer1(), getPlayer2(), getTrack()
 public class RaceController {
 
-    private static final double RADIUS = 15;        // vehicle / object hit radius
+    private static final double RADIUS = 18;        // vehicle / object hit radius
     private static final double STEER_RATE = 4;     // bigger = snappier turning
     private static final double COAST_DRAG = 1.5;   // bigger = slows down faster when you let go
 
