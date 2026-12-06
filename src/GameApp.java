@@ -9,6 +9,7 @@
  */
 import javafx.application.Application; 
 import javafx.scene.Scene; //a scene holds everything displayed inside the window 
+import javafx.scene.input.KeyEvent; //needed to listen for keyboard presses anywhere in the window
 import javafx.stage.Stage; //the window the user sees
 
 /**
@@ -27,6 +28,7 @@ public class GameApp extends Application {
     private Scene scene;
     private SelectionScreen menu;
     private RaceController controller;
+    private final AudioPlayer audioPlayer = new AudioPlayer(); //our music player for keys 1-3 (play) and 0 (stop)
 
     @Override //from application
     public void start(Stage stage) {
@@ -34,6 +36,8 @@ public class GameApp extends Application {
         menu.setOnStartRace(() -> startRace());
 
         scene = new Scene(menu.getRoot(), WIDTH, HEIGHT + HUD_HEIGHT); //getroot -> get screen's content
+        // Listen for key presses on the whole window (addEventHandler so it works in both menu and race without replacing driving keys)
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, e -> audioPlayer.handleKey(e.getCode()));
         
         //for the window
         stage.setTitle("Top-Down Racing"); //game name
@@ -95,6 +99,7 @@ public class GameApp extends Application {
     @Override
     public void stop() { //when we close window
         stopController();
+        audioPlayer.stop(); //stop the music when the game window closes
     }
 
     public static void main(String[] args) {
