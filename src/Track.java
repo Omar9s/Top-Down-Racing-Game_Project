@@ -2,8 +2,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Track {
-    private static final double MARGIN = 40;       // gap between window edge and the wall
-    private static final double ROAD_WIDTH = 170;  // width of the road on every side
+    private static final double MARGIN = 51.3;       // gap between window edge and the wall
+    private static final double ROAD_WIDTH = 147;  // width of the road on every side
 
     private double width;
     private double height;

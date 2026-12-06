@@ -1,4 +1,4 @@
-    import java.util.List;
+import java.util.List;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -7,6 +7,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class RaceScreen extends BorderPane {
 
@@ -16,6 +18,38 @@ public class RaceScreen extends BorderPane {
     private Label player2HUD = hudLabel("#fb3c3c");
     private Label timerLabel = hudLabel("#10b981");
     private boolean debugMode;
+
+    private static final Image CAR1 = img("car1.png.png"); // changed
+    private static final Image CAR2 = img("car2.png.png"); // changed
+
+    private static final String IMG_DIR = "F:/top down racing game/Top-Down-Racing-Game_Project/src/images/";
+
+    // tries the classpath, then the project folder, then the absolute folder
+    private static Image img(String name) {
+        java.net.URL url = RaceScreen.class.getResource("/images/" + name);
+        if (url != null) {
+            Image im = load(url.toExternalForm());
+            if (im != null) return im;
+        }
+        String[] dirs = {IMG_DIR, "images/", "src/images/", "../images/"};
+        for (String d : dirs) {
+            java.io.File f = new java.io.File(d + name);
+            if (!f.exists()) continue;
+            Image im = load(f.toURI().toString());
+            if (im != null) return im;
+        }
+        System.out.println("WARNING: image not found: " + name);
+        return null;
+    }
+
+    private static Image load(String url) {
+        try {
+            Image im = new Image(url);
+            return im.isError() ? null : im;
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     public RaceScreen() {
         this(1000, 700);
@@ -50,19 +84,27 @@ public class RaceScreen extends BorderPane {
         double w = arena.getPrefWidth(), h = arena.getPrefHeight();
         double m = 40, road = 170, inner = m + road;
 
-        arena.getChildren().addAll(
-                rect(0, 0, w, h, "#14532d"),
-                rect(m, m, w - 2 * m, h - 2 * m, "#374151"),
-                rect(inner, inner, w - 2 * inner, h - 2 * inner, "#166534")
-        );
+        Image trackPic = img("track.png.jpeg"); // changed
+        if (trackPic != null) {
+            ImageView bg = new ImageView(trackPic);
+            bg.setFitWidth(w);
+            bg.setFitHeight(h);
+            arena.getChildren().add(bg);
+        } else {
+            arena.getChildren().addAll(
+                    rect(0, 0, w, h, "#14532d"),
+                    rect(m, m, w - 2 * m, h - 2 * m, "#374151"),
+                    rect(inner, inner, w - 2 * inner, h - 2 * inner, "#166534")
+            );
 
-        // finish line at bottom straight
-        double lineX = w / 2.0, topY = h - inner, tile = 10;
-        for (int r = 0; r < (int) Math.ceil(road / tile); r++) {
-            for (int c = 0; c < 2; c++) {
-                Rectangle sq = new Rectangle(lineX - tile + c * tile, topY + r * tile, tile, Math.min(tile, topY + road - (topY + r * tile)));
-                sq.setFill((r + c) % 2 == 0 ? Color.WHITE : Color.BLACK);
-                arena.getChildren().add(sq);
+            // finish line at bottom straight
+            double lineX = w / 2.0, topY = h - inner, tile = 10;
+            for (int r = 0; r < (int) Math.ceil(road / tile); r++) {
+                for (int c = 0; c < 2; c++) {
+                    Rectangle sq = new Rectangle(lineX - tile + c * tile, topY + r * tile, tile, Math.min(tile, topY + road - (topY + r * tile)));
+                    sq.setFill((r + c) % 2 == 0 ? Color.WHITE : Color.BLACK);
+                    arena.getChildren().add(sq);
+                }
             }
         }
 
@@ -103,7 +145,19 @@ public class RaceScreen extends BorderPane {
                     : rect(-15, -9, 30, 18, color);
             body.setStroke(Color.WHITE);
 
-            Group node = new Group(body);
+            Image carPic = (i == 0) ? CAR1 : CAR2;
+            body.setVisible(carPic == null || !(v instanceof SportsCar));
+
+            ImageView carImg = (carPic == null) ? null : new ImageView(carPic);
+            if (carImg != null) {
+                carImg.setFitWidth(30);
+                carImg.setFitHeight(18);
+                carImg.setPreserveRatio(true);
+                carImg.setX(-15);
+                carImg.setY(-9);
+            }
+
+            Group node = (carImg == null) ? new Group(body) : new Group(body, carImg);
             node.setId("car");
             node.setTranslateX(v.getX());
             node.setTranslateY(v.getY());
@@ -180,5 +234,3 @@ public class RaceScreen extends BorderPane {
         return r;
     }
 }
-
-
