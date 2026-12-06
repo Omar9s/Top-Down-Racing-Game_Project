@@ -139,7 +139,6 @@ public class RaceScreen extends BorderPane {
         view.setX(obj.getX());
         view.setY(obj.getY());
 
-        // البوست اللي في النص العلوي من الحلبة: العربية بتمشي شمال، فلف السهم
         if (obj.getKind().equals("BOOST") && obj.getY() < arena.getPrefHeight() / 2) {
             view.setRotate(180);
         }
