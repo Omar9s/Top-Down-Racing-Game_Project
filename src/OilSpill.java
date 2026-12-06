@@ -6,7 +6,7 @@ public class OilSpill extends TrackObject {
     private double duration;
 
     public OilSpill(double x, double y, double duration) {
-        super(x, y);
+        super(x, y,56,56);
         this.duration = duration > 0 ? duration : 1.0;
     }
 
