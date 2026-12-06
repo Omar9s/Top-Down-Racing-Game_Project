@@ -7,7 +7,7 @@
 import javafx.geometry.Rectangle2D;
 
 public class TrackObject {
-    private static final double VEHICLE_SIZE = 30;   // temporary, see tips
+    private static final double VEHICLE_SIZE = 32;   // temporary, see tips
 
     private double x;
     private double y;
