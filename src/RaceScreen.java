@@ -21,6 +21,9 @@ public class RaceScreen extends BorderPane {
 
     private static final Image CAR1 = img("car1.png.png"); // changed
     private static final Image CAR2 = img("car2.png.png"); // changed
+    private static final Image OBSTACLE_IMG = img("obstacle.png");//changed
+    private static final Image BOOST_IMG = img("boost.png");//changed
+    private static final Image OIL_IMG = img("oil.png");//changed
 
     private static final String IMG_DIR = "F:/top down racing game/Top-Down-Racing-Game_Project/src/images/";
 
@@ -112,23 +115,39 @@ public class RaceScreen extends BorderPane {
     }
 
     private void drawTrackObjects(Track track) {
-        arena.getChildren().removeIf(n -> "obj".equals(n.getId()));
-        for (TrackObject obj : track.getTrackObjects()) {
-            if (!obj.isActive()) continue;
-
-            Shape s = switch (obj.getKind()) {
-                case "OBSTACLE" -> rect(obj.getX(), obj.getY(), obj.getWidth(), obj.getHeight(), "#ef4444");
-                case "BOOST" -> rect(obj.getX(), obj.getY(), obj.getWidth(), obj.getHeight(), "#0ea5e9");
-                case "OIL_SPILL" -> new Ellipse(obj.getX() + obj.getWidth() / 2, obj.getY() + obj.getHeight() / 2, obj.getWidth() * 0.6, obj.getHeight() * 0.5);
-                default -> null;
-            };
-            if (s != null) {
-                if ("OIL_SPILL".equals(obj.getKind())) s.setFill(Color.web("#1e1b4b", 0.9));
-                s.setId("obj");
-                arena.getChildren().add(s);
-            }
+    arena.getChildren().removeIf(n -> "obj".equals(n.getId()));
+    for (TrackObject obj : track.getTrackObjects()) {
+        if (!obj.isActive()) {
+            continue;
         }
+
+        Image pic = null;
+        if (obj.getKind().equals("OBSTACLE")) {
+            pic = OBSTACLE_IMG;
+        }
+        if (obj.getKind().equals("BOOST")) {
+            pic = BOOST_IMG;
+        }
+        if (obj.getKind().equals("OIL_SPILL")) {
+            pic = OIL_IMG;
+        }
+
+        ImageView view = new ImageView(pic);
+        view.setFitWidth(obj.getWidth());
+        view.setFitHeight(obj.getHeight());
+        view.setPreserveRatio(true);
+        view.setX(obj.getX());
+        view.setY(obj.getY());
+
+        // البوست اللي في النص العلوي من الحلبة: العربية بتمشي شمال، فلف السهم
+        if (obj.getKind().equals("BOOST") && obj.getY() < arena.getPrefHeight() / 2) {
+            view.setRotate(180);
+        }
+
+        view.setId("obj");
+        arena.getChildren().add(view);
     }
+}
 
     // redraw vehicles at their current position and rotation
     public void drawVehicles(List<Vehicle> vehicles) {
@@ -150,11 +169,11 @@ public class RaceScreen extends BorderPane {
 
             ImageView carImg = (carPic == null) ? null : new ImageView(carPic);
             if (carImg != null) {
-                carImg.setFitWidth(30);
-                carImg.setFitHeight(18);
+                carImg.setFitWidth(40);
+                carImg.setFitHeight(24);
                 carImg.setPreserveRatio(true);
-                carImg.setX(-15);
-                carImg.setY(-9);
+                carImg.setX(-20);
+                carImg.setY(-12);
             }
 
             Group node = (carImg == null) ? new Group(body) : new Group(body, carImg);
