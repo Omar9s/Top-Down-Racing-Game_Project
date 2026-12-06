@@ -10,7 +10,7 @@
 public class Obstacle extends TrackObject{
 
     public Obstacle(double x, double y) {
-        super(x, y);
+        super(x, y,30,30);
     }
     
     public void applyEffect(Vehicle v){
