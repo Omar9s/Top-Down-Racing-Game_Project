@@ -4,6 +4,8 @@ import java.util.List;
 public class Track {
     private static final double MARGIN = 51.3;       // gap between window edge and the wall
     private static final double ROAD_WIDTH = 147;  // width of the road on every side
+    private static final double OUTER_CORNER_RADIUS = 190;
+    private static final double INNER_CORNER_RADIUS = 95;
 
     private double width;
     private double height;
@@ -52,11 +54,24 @@ public class Track {
 
     /** True when the point is on the grass in the middle or outside the walls. */
     public boolean isOffTrackOrWall(double x, double y) {
-        boolean insideOuter = x >= MARGIN && x <= width - MARGIN
-                           && y >= MARGIN && y <= height - MARGIN;
-        boolean insideGrass = x > MARGIN + ROAD_WIDTH && x < width - MARGIN - ROAD_WIDTH
-                           && y > MARGIN + ROAD_WIDTH && y < height - MARGIN - ROAD_WIDTH;
+        boolean insideOuter = insideRoundedRect(
+                x, y, MARGIN, MARGIN, width - MARGIN, height - MARGIN, OUTER_CORNER_RADIUS);
+        double inner = MARGIN + ROAD_WIDTH;
+        boolean insideGrass = insideRoundedRect(
+                x, y, inner, inner, width - inner, height - inner, INNER_CORNER_RADIUS);
         return !insideOuter || insideGrass;
+    }
+
+    private static boolean insideRoundedRect(double x, double y,
+            double left, double top, double right, double bottom, double radius) {
+        if (x < left || x > right || y < top || y > bottom) {
+            return false;
+        }
+        double cx = Math.max(left + radius, Math.min(x, right - radius));
+        double cy = Math.max(top + radius, Math.min(y, bottom - radius));
+        double dx = x - cx;
+        double dy = y - cy;
+        return dx * dx + dy * dy <= radius * radius;
     }
 
     /** True only on the frame where the vehicle moves across the finish line (bottom straight, middle). */
