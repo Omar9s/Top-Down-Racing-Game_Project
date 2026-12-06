@@ -7,7 +7,7 @@ public class Boost extends TrackObject {
     private double duration;
 
     public Boost(double x, double y, double multiplier, double duration) {
-        super(x, y);
+        super(x, y,60,27);
         this.multiplier = multiplier > 0 ? multiplier : 1.5;
         this.duration = duration > 0 ? duration : 2.0;
     }
