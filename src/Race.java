@@ -53,13 +53,25 @@ public class Race {
 
         double prevX = vehicle.getX();
         double prevY = vehicle.getY();
+        double prevHeading = vehicle.getHeading();
 
         vehicle.updateEffects(dt);
         vehicle.move(dt);
 
-        if (track.isOffTrackOrWall(vehicle.getX(), vehicle.getY())) {
+        // exactly the size of the sprite RaceScreen draws: 30x18 car, 26x10 bike, 36x22 truck
+        double hl = 15, hw = 9;
+        if (vehicle instanceof Bike) { hl = 13; hw = 5; }
+        if (vehicle instanceof Truck) { hl = 18; hw = 11; }
+
+        double nx = vehicle.getX();
+        double ny = vehicle.getY();
+        double h = vehicle.getHeading();
+
+        if (hitsWall(vehicle, nx, ny, h, hl, hw)) {
+            // hit the wall: stop dead, and undo the turn too so it can never lock itself in
             vehicle.setPosition(prevX, prevY);
-            vehicle.setSpeed(0); // stop when hitting wall
+            vehicle.setHeading(prevHeading);
+            vehicle.setSpeed(0);
         }
 
         applyTrackObjects(vehicle);
@@ -83,6 +95,22 @@ public class Race {
             winner = player;
             finished = true;
         }
+    }
+
+    /** True when any of the four corners of the body is on the grass or outside the wall. */
+    private boolean hitsWall(Vehicle v, double x, double y, double heading, double hl, double hw) {
+        double rad = Math.toRadians(heading);
+        double cos = Math.cos(rad), sin = Math.sin(rad);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = -1; sy <= 1; sy += 2) {
+                double px = x + sx * hl * cos - sy * hw * sin;
+                double py = y + sx * hl * sin + sy * hw * cos;
+                if (track.isOffTrackOrWall(px, py)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void applyTrackObjects(Vehicle vehicle) {
