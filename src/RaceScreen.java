@@ -21,6 +21,10 @@ public class RaceScreen extends BorderPane {
 
     private static final Image CAR1 = img("car1.png.png"); // changed
     private static final Image CAR2 = img("car2.png.png"); // changed
+    private static final Image BIKE1 = img("bike1.png.png");
+    private static final Image BIKE2 = img("bike2.png.png");
+    private static final Image TRUCK1 = img("truck1.png.png");
+    private static final Image TRUCK2 = img("truck2.png.png");
     private static final Image OBSTACLE_IMG = img("obstacle.png");//changed
     private static final Image BOOST_IMG = img("boost.png");//changed
     private static final Image OIL_IMG = img("oil.png");//changed
@@ -163,8 +167,15 @@ public class RaceScreen extends BorderPane {
                     : rect(-15, -9, 30, 18, color);
             body.setStroke(Color.WHITE);
 
-            Image carPic = (i == 0) ? CAR1 : CAR2;
-            body.setVisible(carPic == null || !(v instanceof SportsCar));
+            Image carPic;
+            if (v instanceof Truck) {
+                carPic = (i == 0) ? TRUCK1 : TRUCK2;
+            } else if (v instanceof Bike) {
+                carPic = (i == 0) ? BIKE1 : BIKE2;
+            } else {
+                carPic = (i == 0) ? CAR1 : CAR2;
+            }
+            body.setVisible(carPic == null);
 
             ImageView carImg = (carPic == null) ? null : new ImageView(carPic);
             if (carImg != null) {
