@@ -125,14 +125,17 @@ public class RaceController {
         // move steering gradually toward the target (smooth turning)
         double step = STEER_RATE * dt;
         steer[i] += Math.max(-step, Math.min(step, target - steer[i]));
-        
+
+        if (pressedKeys.contains(left) && pressedKeys.contains(right)) {
+            race.unstick(v);   // both steer keys held: push the car out of the wall
+        }
         if (steer[i] > 0) {
             v.steerRight(dt * steer[i]);
         }
         if (steer[i] < 0) {
             v.steerLeft(dt * -steer[i]);
         }
-        boolean gas   = pressedKeys.contains(up);
+        boolean gas = pressedKeys.contains(up);
         boolean brake = pressedKeys.contains(down);
 
         if (gas && !brake) {
@@ -152,7 +155,7 @@ public class RaceController {
             // nothing pressed: slow down gradually
             v.setSpeed(v.getSpeed() * Math.max(0, 1 - COAST_DRAG * dt));
         }
-        
+
     }
 
     // ---------- game update ----------
@@ -161,7 +164,6 @@ public class RaceController {
 
         drive(0, vs.get(0), dt, KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D);
         drive(1, vs.get(1), dt, KeyCode.UP, KeyCode.DOWN, KeyCode.LEFT, KeyCode.RIGHT);
-
 
         checkCollisions();
         race.update(dt);
@@ -232,7 +234,6 @@ public class RaceController {
         soundManager.updateEngineSounds(dt, carRatio, bikeRatio, truckRatio, truckReversing);
     }
 
-  
     private void checkCollisions() {
         // walls and track objects are handled inside Race.update; only car vs car is here
         List<Vehicle> vs = vehicles();
@@ -285,7 +286,6 @@ public class RaceController {
             soundManager.playObstacleHit();
         }
     }
-    
 
     private void checkWinner() {
         if (race.isFinished() && race.getWinner() != null) {

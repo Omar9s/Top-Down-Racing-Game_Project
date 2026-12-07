@@ -121,6 +121,34 @@ public class Race {
             }
         }
     }
+    public void unstick(Vehicle v) {
+    double hl = 15, hw = 9;
+    if (v instanceof Bike)  { hl = 13; hw = 5; }
+    if (v instanceof Truck) { hl = 18; hw = 11; }
+
+    double x = v.getX(), y = v.getY(), h = v.getHeading();
+
+    // already clear with a 6px gap from the wall: nothing to fix
+    if (!hitsWall(v, x, y, h, hl + 6, hw + 6)) {
+        return;
+    }
+
+    double[] margins = {6, 0};   // prefer a gap, otherwise just get out of the wall
+    for (double m : margins) {
+        for (double r = 2; r <= 80; r += 2) {
+            for (int a = 0; a < 24; a++) {
+                double ang = Math.toRadians(a * 15);
+                double nx = x + Math.cos(ang) * r;
+                double ny = y + Math.sin(ang) * r;
+                if (!hitsWall(v, nx, ny, h, hl + m, hw + m)) {
+                    v.setPosition(nx, ny);
+                    v.setSpeed(0);
+                    return;
+                }
+            }
+        }
+    }
+}
 
     public boolean isRunning() {
         return started && !finished;
