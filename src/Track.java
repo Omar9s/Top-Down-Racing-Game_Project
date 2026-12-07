@@ -1,11 +1,22 @@
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.scene.image.Image;
+import javafx.scene.image.PixelReader;
+
 public class Track {
-    private static final double MARGIN = 51.3;       // gap between window edge and the wall
-    private static final double ROAD_WIDTH = 147;  // width of the road on every side
-    private static final double OUTER_CORNER_RADIUS = 190;
-    private static final double INNER_CORNER_RADIUS = 95;
+    // ---- the wall is the green in the track picture ----
+
+    private static final String PICTURE = "track.png.jpeg";
+    private static final int CELL = 2;        // one mask cell = 2x2 game pixels
+
+    private static boolean[] grassMask;       // built once for the whole program
+    private static int maskW, maskH;
+    private static boolean maskBuilt;
+
+    // ---- used only when the picture cannot be found ----
+    private static final double FALLBACK_MARGIN = 40;
+    private static final double FALLBACK_ROAD = 170;
 
     private double width;
     private double height;
@@ -15,18 +26,108 @@ public class Track {
     public Track(double width, double height) {
         this.width = width;
         this.height = height;
+        buildGrassMaskOnce();
         buildCheckpoints();
         buildTrackObjects();
     }
 
+    private static synchronized void buildGrassMaskOnce() {
+        if (maskBuilt) {
+            return;
+        }
+        maskBuilt = true;
+
+        Image pic = loadPicture();
+        if (pic == null) {
+            return;
+        }
+        PixelReader pr = pic.getPixelReader();
+        if (pr == null) {
+            return;
+        }
+        maskW = (int) Math.ceil(1000.0 / CELL);
+        maskH = (int) Math.ceil(700.0 / CELL);
+        boolean[] m = new boolean[maskW * maskH];
+
+        double sx = pic.getWidth() / 1000.0;
+        double sy = pic.getHeight() / 700.0;
+        int pw = (int) pic.getWidth();
+        int ph = (int) pic.getHeight();
+
+        for (int gy = 0; gy < maskH; gy++) {
+            int py = (int) ((gy + 0.5) * CELL * sy);
+            if (py < 0) py = 0;
+            if (py >= ph) py = ph - 1;
+            for (int gx = 0; gx < maskW; gx++) {
+                int px = (int) ((gx + 0.5) * CELL * sx);
+                if (px < 0) px = 0;
+                if (px >= pw) px = pw - 1;
+                int argb = pr.getArgb(px, py);
+                int r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
+                m[gy * maskW + gx] = g > r + 20 && g > b + 20 && g > 70;
+            }
+        }
+        grassMask = m;
+    }
+
+    private static Image loadPicture() {
+        java.net.URL url = Track.class.getResource("/images/" + PICTURE);
+        if (url != null) {
+            Image im = load(url.toExternalForm());
+            if (im != null) return im;
+        }
+        String[] dirs = {"F:/top down racing game/Top-Down-Racing-Game_Project/src/images/",
+                         "images/", "src/images/", "../images/"};
+        for (String d : dirs) {
+            java.io.File f = new java.io.File(d + PICTURE);
+            if (!f.exists()) continue;
+            Image im = load(f.toURI().toString());
+            if (im != null) return im;
+        }
+        System.out.println("WARNING: " + PICTURE + " not found, using the rectangle");
+        return null;
+    }
+
+    private static Image load(String url) {
+        try {
+            Image im = new Image(url);
+            return im.isError() ? null : im;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** True when the point is on the green grass of the picture, or off the track. */
+    public boolean isOffTrackOrWall(double x, double y) {
+        if (grassMask != null) {
+            if (x < 0 || y < 0 || x >= width || y >= height) {
+                return true;
+            }
+            int gx = (int) (x / CELL);
+            int gy = (int) (y / CELL);
+            if (gx < 0) gx = 0;
+            if (gy < 0) gy = 0;
+            if (gx >= maskW) gx = maskW - 1;
+            if (gy >= maskH) gy = maskH - 1;
+            return grassMask[gy * maskW + gx];
+        }
+        if (x < FALLBACK_MARGIN || x > width - FALLBACK_MARGIN
+                || y < FALLBACK_MARGIN || y > height - FALLBACK_MARGIN) {
+            return true;
+        }
+        return x > FALLBACK_MARGIN + FALLBACK_ROAD && x < width - FALLBACK_MARGIN - FALLBACK_ROAD
+            && y > FALLBACK_MARGIN + FALLBACK_ROAD && y < height - FALLBACK_MARGIN - FALLBACK_ROAD;
+    }
+
+    // ---- checkpoints, objects, start positions ----
+
     private void buildCheckpoints() {
-        double bottomY = height - MARGIN - ROAD_WIDTH;
-        // in driving order, ids 0 to 4 
-        checkpoints.add(new Checkpoint(0, width * 0.70, bottomY, 20, ROAD_WIDTH));                    // bottom right
-        checkpoints.add(new Checkpoint(1, width - MARGIN - ROAD_WIDTH, height / 2 - 10, ROAD_WIDTH, 20)); // right side
-        checkpoints.add(new Checkpoint(2, width / 2 - 10, MARGIN, 20, ROAD_WIDTH));                   // top
-        checkpoints.add(new Checkpoint(3, MARGIN, height / 2 - 10, ROAD_WIDTH, 20));                  // left side
-        checkpoints.add(new Checkpoint(4, width * 0.30, bottomY, 20, ROAD_WIDTH));                    // bottom left
+        double bottomY = height - FALLBACK_MARGIN - FALLBACK_ROAD;
+        checkpoints.add(new Checkpoint(0, width * 0.70, bottomY, 20, FALLBACK_ROAD));
+        checkpoints.add(new Checkpoint(1, width - FALLBACK_MARGIN - FALLBACK_ROAD, height / 2 - 10, FALLBACK_ROAD, 20));
+        checkpoints.add(new Checkpoint(2, width / 2 - 10, FALLBACK_MARGIN, 20, FALLBACK_ROAD));
+        checkpoints.add(new Checkpoint(3, FALLBACK_MARGIN, height / 2 - 10, FALLBACK_ROAD, 20));
+        checkpoints.add(new Checkpoint(4, width * 0.30, bottomY, 20, FALLBACK_ROAD));
     }
 
     public List<Checkpoint> getCheckpoints() {
@@ -38,10 +139,10 @@ public class Track {
     }
 
     private void buildTrackObjects() {
-        double left = MARGIN + ROAD_WIDTH / 2;
-        double right = width - MARGIN - ROAD_WIDTH / 2;
-        double top = MARGIN + ROAD_WIDTH / 2;
-        double bottom = height - MARGIN - ROAD_WIDTH / 2;
+        double left = FALLBACK_MARGIN + FALLBACK_ROAD / 2;
+        double right = width - FALLBACK_MARGIN - FALLBACK_ROAD / 2;
+        double top = FALLBACK_MARGIN + FALLBACK_ROAD / 2;
+        double bottom = height - FALLBACK_MARGIN - FALLBACK_ROAD / 2;
 
         trackObjects.add(new Obstacle(right, height * 0.65));
         trackObjects.add(new Obstacle(width * 0.35, top));
@@ -52,43 +153,21 @@ public class Track {
         trackObjects.add(new OilSpill(right, height * 0.40, 1.0));
     }
 
-    /** True when the point is on the grass in the middle or outside the walls. */
-    public boolean isOffTrackOrWall(double x, double y) {
-        boolean insideOuter = insideRoundedRect(
-                x, y, MARGIN, MARGIN, width - MARGIN, height - MARGIN, OUTER_CORNER_RADIUS);
-        double inner = MARGIN + ROAD_WIDTH;
-        boolean insideGrass = insideRoundedRect(
-                x, y, inner, inner, width - inner, height - inner, INNER_CORNER_RADIUS);
-        return !insideOuter || insideGrass;
-    }
-
-    private static boolean insideRoundedRect(double x, double y,
-            double left, double top, double right, double bottom, double radius) {
-        if (x < left || x > right || y < top || y > bottom) {
-            return false;
-        }
-        double cx = Math.max(left + radius, Math.min(x, right - radius));
-        double cy = Math.max(top + radius, Math.min(y, bottom - radius));
-        double dx = x - cx;
-        double dy = y - cy;
-        return dx * dx + dy * dy <= radius * radius;
-    }
-
     /** True only on the frame where the vehicle moves across the finish line (bottom straight, middle). */
     public boolean isFinishLineCrossed(double prevX, double prevY, double x, double y) {
         double lineX = width / 2;
-        double lineTop = height - MARGIN - ROAD_WIDTH;
-        double lineBottom = height - MARGIN;
+        double lineTop = height - FALLBACK_MARGIN - FALLBACK_ROAD;
+        double lineBottom = height - FALLBACK_MARGIN;
         boolean crossed = (prevX < lineX && x >= lineX) || (prevX >= lineX && x < lineX);
         return crossed && y >= lineTop && y <= lineBottom;
     }
 
     public double getStartX(int slot) {
-        return width / 2 - 50 - slot * 50;       // behind the finish line, staggered
+        return width / 2 - 50 - slot * 50;
     }
 
-public double getStartY(int slot) {
-        double laneCenter = height - MARGIN - ROAD_WIDTH / 2;   // middle of the bottom road
-        return (slot == 0) ? laneCenter - 40 : laneCenter + 40; // one lane above, one below
+    public double getStartY(int slot) {
+        double roadTop = height - FALLBACK_MARGIN - FALLBACK_ROAD;
+        return roadTop + FALLBACK_ROAD * (slot == 0 ? 0.165 : 0.628);
     }
 }
