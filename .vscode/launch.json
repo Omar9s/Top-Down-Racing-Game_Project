@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Top-Down Racing",
+            "request": "launch",
+            "mainClass": "GameApp",
+            "vmArgs": "--module-path /Users/Hassan/Desktop/javafx-sdk-25.0.5.1/lib --add-modules javafx.controls"
+        }
+    ]
+}

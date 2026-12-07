@@ -24,6 +24,11 @@ public class RaceController {
     private boolean raceStarted = false;
 
     private final double[] steer = new double[2];   // -1 (left) .. 1 (right), per player
+    private final SoundManager soundManager = new SoundManager();
+    private final double[] prevBoostTimer = new double[2];
+    private final double[] prevSlipTimer = new double[2];
+    private final boolean[] wasBraking = new boolean[2];
+    private boolean[] prevObjectActive;
 
     public RaceController(Race race, RaceScreen raceScreen, Runnable onRestart, Runnable onMenu) {
         this.race = race;
@@ -45,6 +50,16 @@ public class RaceController {
         countdownSeconds = 3;
         raceStarted = false;
         pressedKeys.clear();
+        for (int i = 0; i < 2; i++) {
+            prevBoostTimer[i] = 0;
+            prevSlipTimer[i] = 0;
+            wasBraking[i] = false;
+        }
+        List<TrackObject> objs = race.getTrack().getTrackObjects();
+        prevObjectActive = new boolean[objs.size()];
+        for (int i = 0; i < objs.size(); i++) {
+            prevObjectActive[i] = objs.get(i).isActive();
+        }
         startLoop();
     }
 
@@ -74,6 +89,7 @@ public class RaceController {
             gameLoop.stop();
             gameLoop = null;
         }
+        soundManager.stopAll();
     }
 
     private void tickCountdown(double dt) {
@@ -90,10 +106,16 @@ public class RaceController {
 // ---------- input ----------
     public void handleKeyPressed(KeyCode code) {
         pressedKeys.add(code);
+        if (code == KeyCode.H && !race.isFinished()) {
+            soundManager.startHorn();
+        }
     }
 
     public void handleKeyReleased(KeyCode code) {
         pressedKeys.remove(code);
+        if (code == KeyCode.H) {
+            soundManager.stopHorn();
+        }
     }
 
     private void drive(int i, Vehicle v, double dt,
@@ -115,9 +137,18 @@ public class RaceController {
 
         if (gas && !brake) {
             v.accelerate(dt);
+            wasBraking[i] = false;
         } else if (brake && !gas) {
+            if (v.getSpeed() > 35 && !wasBraking[i]) {
+                soundManager.playBrake();
+                wasBraking[i] = true;
+            }
             v.brake(dt);
+            if (v.getSpeed() <= 15) {
+                wasBraking[i] = false;
+            }
         } else {
+            wasBraking[i] = false;
             // nothing pressed: slow down gradually
             v.setSpeed(v.getSpeed() * Math.max(0, 1 - COAST_DRAG * dt));
         }
@@ -134,6 +165,7 @@ public class RaceController {
 
         checkCollisions();
         race.update(dt);
+        updateSounds(vs, dt);
 
         // hide "GO!" after about a second
         countdownSeconds -= dt;
@@ -144,6 +176,60 @@ public class RaceController {
         raceScreen.drawVehicles(vs);
         raceScreen.updateHUD(race);
         checkWinner();
+    }
+
+    private void updateSounds(List<Vehicle> vs, double dt) {
+        double carRatio = 0;
+        double bikeRatio = 0;
+        double truckRatio = 0;
+        boolean truckReversing = false;
+
+        for (int i = 0; i < vs.size(); i++) {
+            Vehicle v = vs.get(i);
+            double spd = v.getSpeed();
+            double ratio = Math.min(1.0, Math.abs(spd) / Math.max(1.0, v.getMaxSpeed()));
+
+            if (v instanceof Truck) {
+                if (spd > 5) {
+                    truckRatio = Math.max(truckRatio, ratio);
+                } else if (spd < -2) {
+                    truckReversing = true;
+                }
+            } else if (v instanceof Bike) {
+                if (Math.abs(spd) > 5) {
+                    bikeRatio = Math.max(bikeRatio, ratio);
+                }
+            } else {
+                if (Math.abs(spd) > 5) {
+                    carRatio = Math.max(carRatio, ratio);
+                }
+            }
+
+            double boost = v.getBoostTimer();
+            if (boost > prevBoostTimer[i] + 0.05) {
+                soundManager.playBoost();
+            }
+            prevBoostTimer[i] = boost;
+
+            double slip = v.getSlipTimer();
+            if (slip > prevSlipTimer[i] + 0.05) {
+                soundManager.playOilSlip();
+            }
+            prevSlipTimer[i] = slip;
+        }
+
+        if (prevObjectActive != null) {
+            List<TrackObject> objs = race.getTrack().getTrackObjects();
+            for (int i = 0; i < objs.size() && i < prevObjectActive.length; i++) {
+                boolean nowActive = objs.get(i).isActive();
+                if (prevObjectActive[i] && !nowActive && "OBSTACLE".equals(objs.get(i).getKind())) {
+                    soundManager.playObstacleHit();
+                }
+                prevObjectActive[i] = nowActive;
+            }
+        }
+
+        soundManager.updateEngineSounds(dt, carRatio, bikeRatio, truckRatio, truckReversing);
     }
 
   
@@ -196,6 +282,7 @@ public class RaceController {
             b.setSpeed(-b.getSpeed() * 0.5);
             a.onCollision();
             b.onCollision();
+            soundManager.playObstacleHit();
         }
     }
     
