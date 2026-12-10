@@ -71,7 +71,7 @@ public class Race {
             // hit the wall: stop dead, and undo the turn too so it can never lock itself in
             vehicle.setPosition(prevX, prevY);
             vehicle.setHeading(prevHeading);
-            vehicle.setSpeed(0);
+            vehicle.setSpeed(-vehicle.getSpeed() * 0.3);
         }
 
         applyTrackObjects(vehicle);
