@@ -42,9 +42,9 @@ public class Race {
             return;
         }
         elapsedTime += dt;
-        updatePlayer(player1, dt);
+        updatePlayer(player1, dt);      // a check to see which player finished first
         if (!finished) {
-            updatePlayer(player2, dt);
+            updatePlayer(player2, dt);  // if condition is used here to prevent 2 players wining if they went to the finish line at the same time  
         }
     }
 
@@ -53,7 +53,6 @@ public class Race {
 
         double prevX = vehicle.getX();
         double prevY = vehicle.getY();
-        double prevHeading = vehicle.getHeading();
 
         vehicle.updateEffects(dt);
         vehicle.move(dt);
@@ -68,9 +67,7 @@ public class Race {
         double h = vehicle.getHeading();
 
         if (hitsWall(vehicle, nx, ny, h, hl, hw)) {
-            // hit the wall: stop dead, and undo the turn too so it can never lock itself in
-            vehicle.setPosition(prevX, prevY);
-            vehicle.setHeading(prevHeading);
+            // hit the wall: push back and bounce slightly
             vehicle.setSpeed(-vehicle.getSpeed() * 0.3);
         }
 
@@ -106,6 +103,7 @@ public class Race {
                 double px = x + sx * hl * cos - sy * hw * sin;
                 double py = y + sx * hl * sin + sy * hw * cos;
                 if (track.isOffTrackOrWall(px, py)) {
+                    v.setPosition(x - (px - x) * 0.3, y - (py - y) * 0.3);
                     return true;
                 }
             }
@@ -117,7 +115,7 @@ public class Race {
         for (int i = 0; i < track.getTrackObjects().size(); i++) {
             TrackObject object = track.getTrackObjects().get(i);
             if (object.isActive() && object.isTouching(vehicle)) {
-                object.applyEffect(vehicle);
+                object.applyEffect(vehicle);  // applies track object effect when its active and touching the vehicle
             }
         }
     }
