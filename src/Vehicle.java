@@ -21,6 +21,8 @@ public abstract class Vehicle {
         this.handling = handling;
     }
 
+    // ---------- Getters / setters ----------
+
     public String getName() {
         return name;
     }
@@ -61,7 +63,6 @@ public abstract class Vehicle {
         return slipTimer;
     }
 
-    // ---------- Getters / setters ----------
     public double getBoostMultiplier() {
         return boostMultiplier;
     }
@@ -148,25 +149,27 @@ public abstract class Vehicle {
     }
 
  private void steer(double signedDt) {
-    //if sliperTimer bigger than zer0 make grip = 0.3 to lose control
+    //if sliperTimer bigger than zero make grip = 0 to lose control
     double grip = 1.0;
     if (slipTimer > 0) {
-        grip = 0.3;
+        grip = 0;
     }
 
-    //always +
+    // getting the magnitude of the speed whether it is  positive or negative
     double absSpeed = speed;
     if (absSpeed < 0) {
         absSpeed = -absSpeed;
     }
 
-    // if speadFactor = 1 then complete turn if = 1/2 then half turn depend on absSpeed
+    // if speadFactor = 1 then complete turn if = 1/2 then half turn depend on absSpeed 
+    // so that if the Vehicle is at a full stop it doesnt turn and the speed of the turn depends on the speed of the car
     double speedFactor = absSpeed / 50.0;
     if (speedFactor > 1.0) {
         speedFactor = 1.0;
     }
 
     // if direction = 1 moves forward and when turns turns left  if direction = -1 moves backward and when turns left turns right 
+    // makes the the turning of the vehicle when in reverse realistic
     double direction = 1.0;
     if (speed < 0) {
         direction = -1.0;
@@ -211,7 +214,7 @@ public abstract class Vehicle {
     }
     if (slipTimer > 0) {
         slipTimer = slipTimer - dt;
-        if (slipTimer < 0) {
+        if (slipTimer <= 0) {
             slipTimer = 0;
         }
     }
