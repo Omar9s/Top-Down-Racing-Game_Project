@@ -15,7 +15,7 @@ public class Obstacle extends TrackObject{
     
     public void applyEffect(Vehicle v){
         v.onCollision(); // Slows down or stops the vehicle depending whether it is a sports car or a truck
-        deactivate(); //   active = false and the obstacle is removed from the track 
+        deactivate();    // makes (active = false) and the obstacle is removed from the track 
     }
     
     @Override

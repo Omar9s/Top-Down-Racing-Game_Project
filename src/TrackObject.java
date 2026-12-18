@@ -68,7 +68,7 @@ public class TrackObject {
     }
     
     public Rectangle2D getBounds() {
-    return new Rectangle2D(x, y, width, height);
+    return new Rectangle2D(x, y, width, height); //Track object hitbox
 }
     
     
