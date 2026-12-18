@@ -8,8 +8,8 @@ public class SportsCar extends Vehicle {
     public void onCollision() {
         //loses 50% of its speed
         setSpeed(getSpeed() * 0.5);
-        //lose control 2 seconds
-        applySlip(2.0);
+        //lose control 0.5 second
+        applySlip(0.5);
     }
 
     @Override
