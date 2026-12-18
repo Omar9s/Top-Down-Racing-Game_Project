@@ -42,7 +42,6 @@ public class Boost extends TrackObject {
             return;
         }
         v.applyBoost(multiplier, duration);
-        deactivate();
     }
 
     @Override

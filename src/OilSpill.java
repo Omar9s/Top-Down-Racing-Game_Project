@@ -30,7 +30,6 @@ public class OilSpill extends TrackObject {
             return;
         }
         v.applySlip(duration);
-        deactivate();
     }
 
     @Override

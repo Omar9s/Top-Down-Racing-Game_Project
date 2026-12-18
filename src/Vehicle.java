@@ -149,10 +149,10 @@ public abstract class Vehicle {
     }
 
  private void steer(double signedDt) {
-    //if sliperTimer bigger than zero make grip = 0 to lose control
+    //if sliperTimer bigger than zero make grip = 0.1 to lose control
     double grip = 1.0;
     if (slipTimer > 0) {
-        grip = 0;
+        grip = 0.1;
     }
 
     // getting the magnitude of the speed whether it is  positive or negative
