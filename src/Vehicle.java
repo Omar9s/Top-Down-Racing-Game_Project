@@ -68,52 +68,93 @@ public abstract class Vehicle {
     }
 
     public void setName(String name) {
-        this.name = name;
+        if (name != null && !name.trim().isEmpty()) {
+            this.name = name;
+        }
     }
 
     public void setMaxSpeed(double maxSpeed) {
-        this.maxSpeed = maxSpeed;
+        if (isPositive(maxSpeed)) {
+            this.maxSpeed = maxSpeed;
+        }
     }
 
     public void setAcceleration(double acceleration) {
-        this.acceleration = acceleration;
+        if (isPositive(acceleration)) {
+            this.acceleration = acceleration;
+        }
     }
 
     public void setHandling(double handling) {
-        this.handling = handling;
+        if (isPositive(handling)) {
+            this.handling = handling;
+        }
     }
 
     public void setSpeed(double speed) {
-        this.speed = speed;
+        if (!isValidNumber(speed)) {
+            return;
+        }
+        // a vehicle can never be faster than its top speed, raised while a boost is running
+        this.speed = Math.max(-maxSpeed, Math.min(speed, maxSpeed * boostMultiplier));
     }
 
     public void setHeading(double heading) {
+        if (!isValidNumber(heading)) {
+            return;
+        }
+        heading = heading % 360;
+        if (heading < 0) {
+            heading = heading + 360;
+        }
         this.heading = heading;
     }
 
     public void setX(double x) {
-        this.x = x;
+        if (isValidNumber(x)) {
+            this.x = x;
+        }
     }
 
     public void setY(double y) {
-        this.y = y;
+        if (isValidNumber(y)) {
+            this.y = y;
+        }
     }
 
     public void setBoostTimer(double boostTimer) {
-        this.boostTimer = boostTimer;
+        if (isValidNumber(boostTimer)) {
+            this.boostTimer = Math.max(0, boostTimer);
+        }
     }
 
     public void setSlipTimer(double slipTimer) {
-        this.slipTimer = slipTimer;
+        if (isValidNumber(slipTimer)) {
+            this.slipTimer = Math.max(0, slipTimer);
+        }
     }
 
     public void setBoostMultiplier(double boostMultiplier) {
-        this.boostMultiplier = boostMultiplier;
+        // a boost can only raise the limit, never lower it below the normal top speed
+        if (isValidNumber(boostMultiplier) && boostMultiplier >= 1.0) {
+            this.boostMultiplier = boostMultiplier;
+        }
     }
 
     public void setPosition(double x, double y) {
-        this.x = x;
-        this.y = y;
+        if (isValidNumber(x) && isValidNumber(y)) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+
+    // ---------- Checks used by the setters ----------
+    private static boolean isValidNumber(double value) {
+        return !Double.isNaN(value) && !Double.isInfinite(value);
+    }
+
+    private static boolean isPositive(double value) {
+        return isValidNumber(value) && value > 0;
     }
 
     // ---------- Driving ----------
@@ -161,7 +202,7 @@ public abstract class Vehicle {
         absSpeed = -absSpeed;
     }
 
-    // if speadFactor = 1 then complete turn if = 1/2 then half turn depend on absSpeed 
+    // if speadFactor = 1 then complete turn if = 1/2 then half turn depend on absSpeed
     // so that if the Vehicle is at a full stop it doesnt turn and the speed of the turn depends on the speed of the car
     double speedFactor = absSpeed / 50.0;
     if (speedFactor > 1.0) {
