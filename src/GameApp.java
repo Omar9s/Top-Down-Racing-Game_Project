@@ -7,108 +7,131 @@
  *
  * @author pc
  */
-import javafx.application.Application; 
-import javafx.scene.Scene; //a scene holds everything displayed inside the window 
-import javafx.scene.control.Button; //Button for menu
-import javafx.scene.input.KeyEvent; //needed to listen for keyboard presses anywhere in the window
-import javafx.scene.layout.HBox; //HBox for menu
-import javafx.stage.Stage; //the window the user sees
+import javafx.application.Application; // needed to start a JavaFX program
+import javafx.scene.Scene; // holds everything we see inside the window
+import javafx.scene.control.Button; // a button we can click
+import javafx.scene.input.KeyEvent; // tells us when a key is pressed
+import javafx.scene.layout.HBox; // puts things side by side in a row
+import javafx.stage.Stage; // the window on the screen
 
 /**
- * Entry point of the game.
- * Shows the SelectionScreen first, then builds the Race + RaceScreen + RaceController
- * when the player presses "Start Race".
+ * The main class that starts the game.
+ * Shows the menu first, then starts the race when you click "Start Race".
  */
 public class GameApp extends Application {
 
-    // the arena size: Track and RaceScreen must be built with the same numbers
+    // Size of the track (Track and RaceScreen must use the same numbers)
     private static final double WIDTH = 1000;
     private static final double HEIGHT = 700;
-    // extra height for the HUD bar that RaceScreen puts on top of the arena
+    // Extra space at the top for the score and timer bar
     private static final double HUD_HEIGHT = 60;
 
-    private Scene scene;
-    private SelectionScreen menu;
-    private RaceController controller;
-    private final AudioPlayer audioPlayer = new AudioPlayer(); //our music player for keys 1-3 (play) and 0 (stop)
+    private Scene scene; // what is inside the window right now
+    private SelectionScreen menu; // the first screen (choose cars and laps)
+    private RaceController controller; // runs the race and controls the cars
+    private final AudioPlayer audioPlayer = new AudioPlayer(); // plays music with keys 1, 2, 3 and stops with 0
 
-    @Override //from application
+    /**
+     * Runs automatically when the game opens.
+     */
+    @Override
     public void start(Stage stage) {
-        menu = new SelectionScreen();
-        menu.setOnStartRace(() -> startRace());
+        menu = new SelectionScreen(); // make the menu screen
+        menu.setOnStartRace(() -> startRace()); // when "Start Race" is clicked, run startRace()
 
-        scene = new Scene(menu.getRoot(), WIDTH, HEIGHT + HUD_HEIGHT); //getroot -> get screen's content
-        // Listen for key presses on the whole window (addEventHandler so it works in both menu and race without replacing driving keys)
+        // Make the window content with the menu inside
+        scene = new Scene(menu.getRoot(), WIDTH, HEIGHT + HUD_HEIGHT);
+        // Check keys 1, 2, 3, 0 for music anywhere in the window (works in menu and race)
         scene.addEventHandler(KeyEvent.KEY_PRESSED, e -> audioPlayer.handleKey(e.getCode()));
-        
-        //for the window
-        stage.setTitle("Top-Down Racing"); //game name
-        stage.setScene(scene); //put the scene inside the window
-        stage.setResizable(false); //prevent enlargement to keep size fixed
-        stage.show(); //let the window appears
+
+        stage.setTitle("Top-Down Racing"); // title at the top of the window
+        stage.setScene(scene); // put the scene inside the window
+        stage.setResizable(false); // do not let the user change the window size
+        stage.show(); // show the window on screen
     }
 
+    /**
+     * Makes a new race with the players' choices and shows the race screen.
+     */
     private void startRace() {
-        stopController(); //stop any previous race so two never run at once
+        stopController(); // stop any old race first so two races never run together
 
-        Vehicle vehicle1 = createVehicle(menu.getSelectedVehicle1()); //convert the chosen vehicle name (text) into a vehicle object
+        // Make the two cars from the names the players picked
+        Vehicle vehicle1 = createVehicle(menu.getSelectedVehicle1());
         Vehicle vehicle2 = createVehicle(menu.getSelectedVehicle2());
-        int laps = menu.getSelectedLaps(); //number of turns
+        int laps = menu.getSelectedLaps(); // get how many laps the players picked
 
-        Track track = new Track(WIDTH, HEIGHT); //race needs the track, so create the track first
-        Race race = new Race("Player 1", vehicle1, "Player 2", vehicle2, track, laps);
-        RaceScreen raceScreen = new RaceScreen(WIDTH, HEIGHT);
-        Button menuBtn = new Button("Menu"); //create Menu button
-        menuBtn.setFocusTraversable(false); //keep keyboard focus on the game so arrow keys work
-        menuBtn.setOnAction(e -> showMenu()); //return to menu when clicked
-        ((HBox) raceScreen.getTop()).getChildren().add(menuBtn); //add Menu button to the top bar
+        Track track = new Track(WIDTH, HEIGHT); // make the track
+        Race race = new Race("Player 1", vehicle1, "Player 2", vehicle2, track, laps); // make the race rules
+        RaceScreen raceScreen = new RaceScreen(WIDTH, HEIGHT); // make the race drawing screen
 
-        controller = new RaceController(race, raceScreen, () -> startRace(), () -> showMenu()); //start race to play again (restart), show menu for back to menu
+        Button menuBtn = new Button("Menu"); // make a "Menu" button
+        menuBtn.setFocusTraversable(false); // keep keyboard on the cars, not on this button
+        menuBtn.setOnAction(e -> showMenu()); // go back to the menu when clicked
+        ((HBox) raceScreen.getTop()).getChildren().add(menuBtn); // put the Menu button in the top bar
 
-        scene.setRoot(raceScreen);
-        scene.setOnKeyPressed(e -> controller.handleKeyPressed(e.getCode())); //for keyboard
-        scene.setOnKeyReleased(e -> controller.handleKeyReleased(e.getCode()));
+        // Make the controller, and tell it: run startRace() for "Play Again", and showMenu() for "Back to Menu"
+        controller = new RaceController(race, raceScreen, () -> startRace(), () -> showMenu());
 
-        controller.startCountdown();
+        scene.setRoot(raceScreen); // change the screen from the menu to the race
+        scene.setOnKeyPressed(e -> controller.handleKeyPressed(e.getCode())); // tell controller when a key is pressed
+        scene.setOnKeyReleased(e -> controller.handleKeyReleased(e.getCode())); // tell controller when a key is let go
+
+        controller.startCountdown(); // start the 3, 2, 1, GO! countdown
     }
 
-    private void showMenu() { //to return to menu
-        stopController();
-        scene.setOnKeyPressed(null);
-        scene.setOnKeyReleased(null);
-        scene.setRoot(menu.getRoot()); //return to menu not a new screen (same menu , same player's choices)
+    /**
+     * Stops the race and goes back to the menu screen.
+     */
+    private void showMenu() {
+        stopController(); // stop the race and all car sounds
+        scene.setOnKeyPressed(null); // stop checking driving keys in the menu
+        scene.setOnKeyReleased(null); // stop checking driving keys in the menu
+        scene.setRoot(menu.getRoot()); // show the same menu again (keeps old choices)
     }
 
+    /**
+     * Stops the current race if one is running.
+     */
     private void stopController() {
-        if (controller != null) {
-            controller.stopLoop();
-            controller = null;
+        if (controller != null) { // only stop if a race is running
+            controller.stopLoop(); // stop the race loop and sounds
+            controller = null; // forget the old controller
         }
     }
 
+    /**
+     * Turns the vehicle name text into a real car, truck, or bike.
+     */
     private static Vehicle createVehicle(String vehicleType) {
         if (vehicleType == null) {
-            return new SportsCar();
+            return new SportsCar(); // if nothing was picked, use SportsCar
         }
         switch (vehicleType) {
             case "Truck":
-                return new Truck();
+                return new Truck(); // make a Truck
             case "Bike":
-                return new Bike();
+                return new Bike(); // make a Bike
             case "Sports Car":
             case "SportsCar":
             default:
-                return new SportsCar();
+                return new SportsCar(); // make a SportsCar
         }
     }
 
+    /**
+     * Runs automatically when you close the game window.
+     */
     @Override
-    public void stop() { //when we close window
-        stopController();
-        audioPlayer.stop(); //stop the music when the game window closes
+    public void stop() {
+        stopController(); // stop the race and car sounds
+        audioPlayer.stop(); // stop the music when the window closes
     }
 
+    /**
+     * The very first method that runs when you open the program.
+     */
     public static void main(String[] args) {
-        launch(args); //runs java, calls start()
+        launch(args); // starts JavaFX, then calls start()
     }
 }
