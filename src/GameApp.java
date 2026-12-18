@@ -9,7 +9,9 @@
  */
 import javafx.application.Application; 
 import javafx.scene.Scene; //a scene holds everything displayed inside the window 
+import javafx.scene.control.Button;
 import javafx.scene.input.KeyEvent; //needed to listen for keyboard presses anywhere in the window
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage; //the window the user sees
 
 /**
@@ -56,6 +58,9 @@ public class GameApp extends Application {
         Track track = new Track(WIDTH, HEIGHT); //race needs the track, so create the track first
         Race race = new Race("Player 1", vehicle1, "Player 2", vehicle2, track, laps);
         RaceScreen raceScreen = new RaceScreen(WIDTH, HEIGHT);
+        Button menuBtn = new Button("Menu");
+        menuBtn.setOnAction(e -> showMenu());
+        ((HBox) raceScreen.getTop()).getChildren().add(menuBtn);
 
         controller = new RaceController(race, raceScreen, () -> startRace(), () -> showMenu()); //start race to play again (restart), show menu for back to menu
 
