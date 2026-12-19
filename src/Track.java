@@ -59,19 +59,19 @@ public class Track {
         double inner = MARGIN + ROAD_WIDTH;
         boolean insideGrass = insideRoundedRect(
                 x, y, inner, inner, width - inner, height - inner, INNER_CORNER_RADIUS);
-        return !insideOuter || insideGrass;
+        return !insideOuter || insideGrass; // outside the wall or on the island = not on the road
     }
 
     private static boolean insideRoundedRect(double x, double y,
             double left, double top, double right, double bottom, double radius) {
-        if (x < left || x > right || y < top || y > bottom) {
+        if (x < left || x > right || y < top || y > bottom) {  // outside the plain rectangle, so surely outside
             return false;
         }
         double cx = Math.max(left + radius, Math.min(x, right - radius));
         double cy = Math.max(top + radius, Math.min(y, bottom - radius));
         double dx = x - cx;
         double dy = y - cy;
-        return dx * dx + dy * dy <= radius * radius;
+        return dx * dx + dy * dy <= radius * radius;  // within the radius: inside the rounded shape (corners get cut)
     }
 
     /** True only on the frame where the vehicle moves across the finish line (bottom straight, middle). */

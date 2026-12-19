@@ -13,7 +13,7 @@ public class Boost extends TrackObject {
     }
 
     public Boost(double x, double y) {
-        this(x, y, 1.5, 2.0);
+        this(x, y, 1.5, 2.0);  // shortcut: default boost (1.5x for 2 seconds)
     }
 
     public double getMultiplier() {

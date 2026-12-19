@@ -11,7 +11,7 @@ public class OilSpill extends TrackObject {
     }
 
     public OilSpill(double x, double y) {
-        this(x, y, 1.0);
+        this(x, y, 1.0); // shortcut: default slip time (1 second)
     }
 
     public double getDuration() {
